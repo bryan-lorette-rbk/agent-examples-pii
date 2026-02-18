@@ -1,5 +1,9 @@
 import os
 from typing import Annotated
+import asyncio
+
+from agent_framework import Agent, tool
+from agent_framework.openai import OpenAIChatClient
 
 import psycopg
 from dotenv import load_dotenv
@@ -11,7 +15,7 @@ DB_CONNINFO = os.getenv(
     "host=localhost port=5432 dbname=pii_demo user=postgres password=MyDbPassword",
 )
 
-
+@tool(approval_mode="never_require")
 def get_tables() -> str:
     """List all tables in the public schema."""
     try:
@@ -25,7 +29,7 @@ def get_tables() -> str:
     except Exception as e:
         return f"Error listing tables: {e}"
 
-
+@tool(approval_mode="never_require")
 def get_columns(
     table_name: Annotated[str, "Name of the table to inspect"],
 ) -> str:
@@ -44,7 +48,7 @@ def get_columns(
     except Exception as e:
         return f"Error getting columns: {e}"
 
-
+@tool(approval_mode="never_require")
 def run_query(
     sql: Annotated[str, "SQL query to execute against the database"],
 ) -> str:
@@ -65,10 +69,7 @@ def run_query(
         return f"SQL error: {e}"
 
 
-import asyncio
 
-from agent_framework import Agent
-from agent_framework.openai import OpenAIChatClient
 
 SYSTEM_PROMPT = (
     "You are a records manager with access to a Postgres database. "
@@ -101,8 +102,11 @@ async def main():
             break
         if user_input.lower() in ("quit", "exit", ""):
             break
-        response = await agent.run(user_input, session=session)
-        print(f"\nAgent: {response.text}\n")
+        print("\nAgent: ", end="", flush=True)
+        async for update in agent.run(user_input, session=session, stream=True):
+            if update.text:
+                print(update.text, end=" ", flush=True)
+        print("\n")
 
 
 if __name__ == "__main__":

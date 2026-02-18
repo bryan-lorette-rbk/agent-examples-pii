@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from data.model import Base, Person
 
-DEFAULT_DATABASE_URL = "postgresql+psycopg://pii_user:pii_password@localhost:5432/pii_demo"
+DEFAULT_DATABASE_URL = "postgresql+psycopg://postgres:MyDbPassword@localhost:5432/pii_demo"
 CSV_PATH = Path(__file__).parent / "sample-pii-data.csv"
 
 
