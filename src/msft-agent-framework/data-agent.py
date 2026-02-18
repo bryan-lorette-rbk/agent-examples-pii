@@ -63,3 +63,47 @@ def run_query(
         return header_line + "\n" + "\n".join(row_lines)
     except Exception as e:
         return f"SQL error: {e}"
+
+
+import asyncio
+
+from agent_framework import Agent
+from agent_framework.openai import OpenAIChatClient
+
+SYSTEM_PROMPT = (
+    "You are a records manager with access to a Postgres database. "
+    "Before answering questions about the data, use get_tables and get_columns "
+    "to discover the schema. Then use run_query to execute SQL queries. "
+    "Present results clearly to the user."
+)
+
+client = OpenAIChatClient(
+    base_url=os.getenv("LLM_BASE_URL"),
+    api_key=os.getenv("LLM_API_KEY"),
+    model_id=os.getenv("LLM_MODEL_ID", "gpt-4o"),
+)
+
+agent = Agent(
+    client=client,
+    instructions=SYSTEM_PROMPT,
+    name="PII Data Agent",
+    tools=[get_tables, get_columns, run_query],
+)
+
+
+async def main():
+    session = agent.create_session()
+    print("PII Agent (MSFT Agent Framework) — type 'quit' to exit\n")
+    while True:
+        try:
+            user_input = input("You: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if user_input.lower() in ("quit", "exit", ""):
+            break
+        response = await agent.run(user_input, session=session)
+        print(f"\nAgent: {response.text}\n")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
