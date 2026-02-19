@@ -2,7 +2,7 @@ import os
 from typing import Annotated
 import asyncio
 
-from agent_framework import Agent, tool
+from agent_framework import Agent, ChatContext, chat_middleware, tool
 from agent_framework.openai import OpenAIChatClient
 
 import psycopg
@@ -71,6 +71,20 @@ def run_query(
 
 
 
+@chat_middleware
+async def dump_messages(context: ChatContext, call_next):
+    """Log the full message list sent to the LLM."""
+    print("\n--- Messages to LLM ---")
+    for msg in context.messages:
+        role = msg.role
+        text = msg.text or ""
+        # Truncate long tool results for readability
+        preview = text[:200] + "..." if len(text) > 200 else text
+        print(f"  [{role}] {preview}")
+    print("--- End Messages ---\n")
+    await call_next()
+
+
 SYSTEM_PROMPT = (
     "You are a records manager with access to a Postgres database. "
     "Before answering questions about the data, use get_tables and get_columns "
@@ -82,6 +96,7 @@ client = OpenAIChatClient(
     base_url=os.getenv("LLM_BASE_URL"),
     api_key=os.getenv("LLM_API_KEY"),
     model_id=os.getenv("LLM_MODEL_ID", "gpt-4o"),
+    middleware=[dump_messages],
 )
 
 agent = Agent(
@@ -95,6 +110,7 @@ agent = Agent(
 async def main():
     session = agent.create_session()
     print("PII Agent (MSFT Agent Framework) — type 'quit' to exit\n")
+    print(client.base_url)
     while True:
         try:
             user_input = input("You: ").strip()
