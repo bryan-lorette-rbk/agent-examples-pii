@@ -125,9 +125,15 @@ class Trip(Base):
 
     trip_id: Mapped[str] = mapped_column(String, primary_key=True)
     load_id: Mapped[str] = mapped_column(ForeignKey("loads.load_id"))
-    driver_id: Mapped[str] = mapped_column(ForeignKey("drivers.driver_id"))
-    truck_id: Mapped[str] = mapped_column(ForeignKey("trucks.truck_id"))
-    trailer_id: Mapped[str] = mapped_column(ForeignKey("trailers.trailer_id"))
+    driver_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("drivers.driver_id"), nullable=True
+    )
+    truck_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("trucks.truck_id"), nullable=True
+    )
+    trailer_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("trailers.trailer_id"), nullable=True
+    )
     dispatch_date: Mapped[date] = mapped_column(Date)
     actual_distance_miles: Mapped[int] = mapped_column(Integer)
     actual_duration_hours: Mapped[float] = mapped_column(Float)
@@ -142,7 +148,9 @@ class FuelPurchase(Base):
 
     fuel_purchase_id: Mapped[str] = mapped_column(String, primary_key=True)
     trip_id: Mapped[str] = mapped_column(ForeignKey("trips.trip_id"))
-    truck_id: Mapped[str] = mapped_column(ForeignKey("trucks.truck_id"))
+    truck_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("trucks.truck_id"), nullable=True
+    )
     driver_id: Mapped[Optional[str]] = mapped_column(
         ForeignKey("drivers.driver_id"), nullable=True
     )
@@ -193,8 +201,12 @@ class SafetyIncident(Base):
 
     incident_id: Mapped[str] = mapped_column(String, primary_key=True)
     trip_id: Mapped[str] = mapped_column(ForeignKey("trips.trip_id"))
-    truck_id: Mapped[str] = mapped_column(ForeignKey("trucks.truck_id"))
-    driver_id: Mapped[str] = mapped_column(ForeignKey("drivers.driver_id"))
+    truck_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("trucks.truck_id"), nullable=True
+    )
+    driver_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("drivers.driver_id"), nullable=True
+    )
     incident_date: Mapped[datetime] = mapped_column(DateTime)
     incident_type: Mapped[str] = mapped_column(String)
     location_city: Mapped[str] = mapped_column(String)
