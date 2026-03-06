@@ -25,7 +25,7 @@ from data.logistics.models import (
 )
 
 DEFAULT_DATABASE_URL = (
-    "postgresql+psycopg://postgres:MyDbPassword@localhost:5433/logistics_demo"
+    "postgresql+psycopg://postgres:MyDbPassword@localhost:5432/logistics"
 )
 CSV_DIR = Path(__file__).parent / "csv-raw"
 BATCH_SIZE = 5000

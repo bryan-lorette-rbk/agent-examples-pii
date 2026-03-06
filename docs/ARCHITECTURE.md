@@ -55,17 +55,18 @@ graph TB
 
 ```
 pii-agent/
-├── data/                              # Database provisioning (standalone)
-│   ├── __init__.py
-│   ├── docker-compose.yml             # Postgres 16 container
-│   ├── model.py                       # SQLAlchemy ORM: Base + Person
-│   ├── load_csv.py                    # Idempotent CSV-to-DB loader
-│   ├── sample-pii-data.csv            # 30 rows of synthetic PII
-│   ├── requirements.txt               # sqlalchemy, psycopg[binary], pytest
-│   └── tests/
+├── data/
+│   └── pii/                           # PII dataset provisioning
 │       ├── __init__.py
-│       ├── test_model.py              # Schema verification (SQLite)
-│       └── test_load_csv.py           # Loader behavior (SQLite)
+│       ├── docker-compose.yml         # Postgres 16 container
+│       ├── model.py                   # SQLAlchemy ORM: Base + Person
+│       ├── load_csv.py                # Idempotent CSV-to-DB loader
+│       ├── sample-pii-data.csv        # 30 rows of synthetic PII
+│       ├── requirements.txt           # sqlalchemy, psycopg[binary], pytest
+│       └── tests/
+│           ├── __init__.py
+│           ├── test_model.py          # Schema verification (SQLite)
+│           └── test_load_csv.py       # Loader behavior (SQLite)
 ├── src/
 │   ├── agno/                          # Agno framework agent
 │   │   ├── __init__.py
@@ -92,7 +93,7 @@ pii-agent/
 
 ### 4.1 Docker Setup
 
-PostgreSQL 16 runs in a Docker container defined in `data/docker-compose.yml`:
+PostgreSQL 16 runs in a Docker container defined in `data/pii/docker-compose.yml`:
 
 | Setting | Value |
 |---------|-------|
@@ -103,7 +104,7 @@ PostgreSQL 16 runs in a Docker container defined in `data/docker-compose.yml`:
 | Port | `5432:5432` |
 | Volume | `pgdata` (persistent named volume) |
 
-### 4.2 SQLAlchemy ORM (`data/model.py`)
+### 4.2 SQLAlchemy ORM (`data/pii/model.py`)
 
 The `Person` class maps to the `persons` table with 16 string columns:
 
@@ -115,7 +116,7 @@ The `Person` class maps to the `persons` table with 16 string columns:
 
 All columns are `Mapped[str]` — intentionally strings, including dates and numeric-looking values. This avoids type conversion complexity in a demo (e.g., ZIP codes like `94025` would lose leading zeros as integers).
 
-### 4.3 CSV Loader (`data/load_csv.py`)
+### 4.3 CSV Loader (`data/pii/load_csv.py`)
 
 `load_csv(engine, csv_path)` is idempotent:
 
@@ -128,7 +129,7 @@ The `main()` function reads `DATABASE_URL` from the environment (default: `postg
 
 ### 4.4 Sample Data
 
-`data/sample-pii-data.csv` contains 30 rows of synthetic PII data covering names, addresses, phone numbers, email addresses, and credit card information.
+`data/pii/sample-pii-data.csv` contains 30 rows of synthetic PII data covering names, addresses, phone numbers, email addresses, and credit card information.
 
 ---
 
@@ -221,7 +222,7 @@ sequenceDiagram
     DC->>PG: Start postgres:16 container
     PG-->>DC: Container healthy, port 5432 open
 
-    Dev->>CSV: python -m data.load_csv
+    Dev->>CSV: python -m data.pii.load_csv
     CSV->>ORM: create_engine(DATABASE_URL)
     CSV->>ORM: Base.metadata.create_all(engine)
     ORM->>PG: CREATE TABLE IF NOT EXISTS persons (...)
@@ -364,7 +365,7 @@ Uses [uv](https://github.com/astral-sh/uv) with Python 3.12. Each area has its o
 
 | File | Contents |
 |------|----------|
-| `data/requirements.txt` | `sqlalchemy`, `psycopg[binary]`, `pytest` |
+| `data/pii/requirements.txt` | `sqlalchemy`, `psycopg[binary]`, `pytest` |
 | `src/msft-agent-framework/requirements.txt` | `agent-framework>=1.0.0b0`, `psycopg>=3.0`, `python-dotenv>=1.0` |
 | *(none — install manually)* | `agno`, `python-dotenv` (for Agno agent) |
 
@@ -382,7 +383,7 @@ Run against **in-memory SQLite** — no Docker or Postgres required.
 | `test_load_csv.py` | 3 | Row insertion, idempotency, field mapping |
 
 ```bash
-python -m pytest data/tests/ -v   # < 1 second, no dependencies
+python -m pytest data/pii/tests/ -v   # < 1 second, no dependencies
 ```
 
 ### Tier 2: Smoke Tests (`src/msft-agent-framework/test_tools.py`)
@@ -437,13 +438,13 @@ The MSFT agent opens a new `psycopg.connect()` for every tool call rather than m
 
 ```bash
 # Database
-docker compose -f data/docker-compose.yml up -d       # Start Postgres
-docker compose -f data/docker-compose.yml down         # Stop Postgres
-docker compose -f data/docker-compose.yml down -v      # Stop and delete data
-python -m data.load_csv                                 # Load sample data
+docker compose -f data/pii/docker-compose.yml up -d       # Start Postgres
+docker compose -f data/pii/docker-compose.yml down         # Stop Postgres
+docker compose -f data/pii/docker-compose.yml down -v      # Stop and delete data
+python -m data.pii.load_csv                                 # Load sample data
 
 # Tests
-python -m pytest data/tests/ -v                        # Unit tests
+python -m pytest data/pii/tests/ -v                        # Unit tests
 python -m pytest src/msft-agent-framework/test_tools.py -v  # Smoke tests
 
 # Agents
@@ -451,6 +452,6 @@ python src/agno/db-agent.py                            # Agno (single-shot)
 python src/msft-agent-framework/data-agent.py          # MSFT REPL
 
 # Dependencies
-uv pip install -r data/requirements.txt
+uv pip install -r data/pii/requirements.txt
 uv pip install -r src/msft-agent-framework/requirements.txt
 ```

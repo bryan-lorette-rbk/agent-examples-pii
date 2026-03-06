@@ -1,5 +1,5 @@
 from sqlalchemy import create_engine, inspect
-from data.model import Base, Person
+from data.pii.model import Base, Person
 
 
 def test_person_table_columns():
