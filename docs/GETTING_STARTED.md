@@ -74,7 +74,7 @@ LLM_MODEL_ID=<model-identifier>
 
 ```bash
 # Core data dependencies (required for all agents)
-uv pip install -r data/requirements.txt
+uv pip install -r data/pii/requirements.txt
 
 # MSFT Agent Framework
 uv pip install -r src/msft-agent-framework/requirements.txt
@@ -88,7 +88,7 @@ uv pip install agno python-dotenv
 ## Step 4 — Start the Database
 
 ```bash
-docker compose -f data/docker-compose.yml up -d
+docker compose -f data/pii/docker-compose.yml up -d
 ```
 
 | Setting | Value |
@@ -110,7 +110,7 @@ docker ps --filter name=pii
 ## Step 5 — Load Sample Data
 
 ```bash
-python -m data.load_csv
+python -m data.pii.load_csv
 # Expected: Loaded 30 new rows into persons table.
 ```
 
@@ -130,7 +130,7 @@ This is idempotent — safe to run multiple times. Re-running prints "Loaded 0 n
 
 ```bash
 # Unit tests (no database required — uses in-memory SQLite)
-python -m pytest data/tests/ -v
+python -m pytest data/pii/tests/ -v
 
 # Smoke tests (requires running database with data loaded)
 python -m pytest src/msft-agent-framework/test_tools.py -v
@@ -183,7 +183,7 @@ Start Docker Desktop (macOS/Windows) or `sudo systemctl start docker` (Linux).
 
 ### Port 5432 already in use
 
-Stop the conflicting Postgres instance, or change the host port in `data/docker-compose.yml`
+Stop the conflicting Postgres instance, or change the host port in `data/pii/docker-compose.yml`
 and update `DATABASE_URL` / `DB_CONNINFO` accordingly.
 
 ### `.env` is missing or has angle brackets in values
@@ -192,7 +192,7 @@ Copy from `.env.sample` and replace `<placeholders>` with real values — no ang
 
 ### Connection refused when loading CSV
 
-The container is not running. Run `docker compose -f data/docker-compose.yml up -d` first.
+The container is not running. Run `docker compose -f data/pii/docker-compose.yml up -d` first.
 
 ### Password authentication failed
 
@@ -201,7 +201,7 @@ changed `docker-compose.yml`.
 
 ### Smoke tests fail with `assert count == 30`
 
-Run `python -m data.load_csv` before the smoke tests.
+Run `python -m data.pii.load_csv` before the smoke tests.
 
 ### Agent prints nothing after a query
 
@@ -214,5 +214,5 @@ Run commands from the project root with the virtual environment active:
 ```bash
 source .venv/bin/activate
 cd /path/to/pii-agent
-python -m data.load_csv
+python -m data.pii.load_csv
 ```

@@ -1,13 +1,18 @@
 import csv
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from data.model import Base, Person
+from data.pii.model import Base, Person
 
-DEFAULT_DATABASE_URL = "postgresql+psycopg://postgres:MyDbPassword@localhost:5432/pii_demo"
+
+
+load_dotenv()  # Load environment variables from .env file
+DEFAULT_DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql+psycopg://postgres:MyDbPassword@localhost:5432/pii_demo")
+
 CSV_PATH = Path(__file__).parent / "sample-pii-data.csv"
 
 

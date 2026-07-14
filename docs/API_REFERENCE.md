@@ -6,9 +6,9 @@ Complete reference for all modules, classes, functions, and tools in the PII Age
 
 ## Table of Contents
 
-- [data/model.py — ORM Models](#datamodelpy)
-- [data/load_csv.py — Data Loader](#dataload_csvpy)
-- [data/docker-compose.yml — Database Container](#datadocker-composeyml)
+- [data/pii/model.py — ORM Models](#datamodelpy)
+- [data/pii/load_csv.py — Data Loader](#dataload_csvpy)
+- [data/pii/docker-compose.yml — Database Container](#datadocker-composeyml)
 - [src/agno/db-agent.py — Agno Agent](#srcagnodb-agentpy)
 - [src/agno/prompts.py — Agno Prompts](#srcagnopromptspy)
 - [src/msft-agent-framework/data-agent.py — MSFT Agent](#srcmsft-agent-frameworkdata-agentpy)
@@ -16,7 +16,7 @@ Complete reference for all modules, classes, functions, and tools in the PII Age
 
 ---
 
-## `data/model.py`
+## `data/pii/model.py`
 
 SQLAlchemy ORM definitions for the database schema.
 
@@ -53,7 +53,7 @@ All columns use `Mapped[str]` with `mapped_column(String)`. All dates and numeri
 
 ---
 
-## `data/load_csv.py`
+## `data/pii/load_csv.py`
 
 Idempotent CSV loader that populates the `persons` table from a CSV file.
 
@@ -92,13 +92,13 @@ CLI entry point. Reads `DATABASE_URL` from the environment (falls back to `DEFAU
 
 **Usage:**
 ```bash
-python -m data.load_csv
+python -m data.pii.load_csv
 # Output: Loaded 30 new rows into persons table.
 ```
 
 ---
 
-## `data/docker-compose.yml`
+## `data/pii/docker-compose.yml`
 
 PostgreSQL 16 container definition.
 
@@ -113,9 +113,9 @@ PostgreSQL 16 container definition.
 
 **Commands:**
 ```bash
-docker compose -f data/docker-compose.yml up -d    # Start
-docker compose -f data/docker-compose.yml down      # Stop
-docker compose -f data/docker-compose.yml down -v   # Stop and delete data
+docker compose -f data/pii/docker-compose.yml up -d    # Start
+docker compose -f data/pii/docker-compose.yml down      # Stop
+docker compose -f data/pii/docker-compose.yml down -v   # Stop and delete data
 ```
 
 ---
@@ -294,7 +294,7 @@ python src/msft-agent-framework/data-agent.py
 
 ## Test Coverage
 
-### `data/tests/test_model.py` — Schema Verification
+### `data/pii/tests/test_model.py` — Schema Verification
 
 All tests use an in-memory SQLite database. No Postgres required.
 
@@ -303,7 +303,7 @@ All tests use an in-memory SQLite database. No Postgres required.
 | `test_person_table_columns()` | All 16 expected column names exist in the `persons` table |
 | `test_person_primary_key()` | `id` is the sole primary key column |
 
-### `data/tests/test_load_csv.py` — Loader Behavior
+### `data/pii/tests/test_load_csv.py` — Loader Behavior
 
 Uses a temporary 2-row CSV file and in-memory SQLite. Cleans up temp files in `finally` blocks.
 
@@ -327,11 +327,11 @@ Uses a temporary 2-row CSV file and in-memory SQLite. Cleans up temp files in `f
 
 ```bash
 # Unit tests (fast, no dependencies)
-python -m pytest data/tests/ -v
+python -m pytest data/pii/tests/ -v
 
 # Smoke tests (requires live database)
 python -m pytest src/msft-agent-framework/test_tools.py -v
 
 # Single test
-python -m pytest data/tests/test_model.py::test_person_table_columns -v
+python -m pytest data/pii/tests/test_model.py::test_person_table_columns -v
 ```

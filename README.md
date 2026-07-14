@@ -36,12 +36,12 @@ cp .env.sample .env              # Fill in LLM_API_KEY, LLM_BASE_URL, LLM_MODEL_
 uv venv && source .venv/bin/activate
 
 # 2. Dependencies
-uv pip install -r data/requirements.txt
+uv pip install -r data/pii/requirements.txt
 uv pip install -r src/msft-agent-framework/requirements.txt
 
 # 3. Database
-docker compose -f data/docker-compose.yml up -d
-python -m data.load_csv           # Loads 30 sample PII records
+docker compose -f data/pii/docker-compose.yml up -d
+python -m data.pii.load_csv      # Loads 30 sample PII records
 ```
 
 ### Run
@@ -57,7 +57,7 @@ python src/agno/db-agent.py
 ### Test
 
 ```bash
-python -m pytest data/tests/ -v                              # Unit tests (no DB needed)
+python -m pytest data/pii/tests/ -v                          # Unit tests (no DB needed)
 python -m pytest src/msft-agent-framework/test_tools.py -v   # Smoke tests (needs running DB)
 ```
 
@@ -65,12 +65,13 @@ python -m pytest src/msft-agent-framework/test_tools.py -v   # Smoke tests (need
 
 ```
 pii-agent/
-├── data/                          # Database provisioning (standalone)
-│   ├── docker-compose.yml         # Postgres 16 container
-│   ├── model.py                   # SQLAlchemy ORM (Person, 16 columns)
-│   ├── load_csv.py                # Idempotent CSV loader
-│   ├── sample-pii-data.csv        # 30 rows of synthetic PII
-│   └── tests/                     # Unit tests (in-memory SQLite)
+├── data/
+│   └── pii/                       # PII dataset provisioning
+│       ├── docker-compose.yml     # Postgres 16 container
+│       ├── model.py               # SQLAlchemy ORM (Person, 16 columns)
+│       ├── load_csv.py            # Idempotent CSV loader
+│       ├── sample-pii-data.csv    # 30 rows of synthetic PII
+│       └── tests/                 # Unit tests (in-memory SQLite)
 ├── src/
 │   ├── agno/                      # Agno framework agent
 │   ├── msft-agent-framework/      # Microsoft Agent Framework agent
