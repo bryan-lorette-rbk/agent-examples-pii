@@ -3,6 +3,8 @@ import os
 from datetime import date, datetime
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from sqlalchemy import Boolean, Date, DateTime, Float, Integer, String, create_engine
 from sqlalchemy.orm import Session
 
@@ -24,9 +26,8 @@ from data.logistics.models import (
     TruckUtilizationMetric,
 )
 
-DEFAULT_DATABASE_URL = (
-    "postgresql+psycopg://postgres:MyDbPassword@localhost:5432/logistics"
-)
+load_dotenv()  # Load environment variables from .env file
+DEFAULT_DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql+psycopg://postgres:MyDbPassword@localhost:5432/logistics")
 CSV_DIR = Path(__file__).parent / "csv-raw"
 BATCH_SIZE = 5000
 

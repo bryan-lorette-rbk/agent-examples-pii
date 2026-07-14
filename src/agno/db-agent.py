@@ -34,7 +34,7 @@ agent = Agent(
             port=5432,
             db_name="pii_demo",
             user="postgres",
-            password="MyDbPassword",
+            password="dbpass",
             table_schema="public",
         )
     ]

@@ -2,7 +2,21 @@ import os
 from typing import Annotated
 import asyncio
 
-from agent_framework import Agent, ChatContext, chat_middleware, tool
+from agent_framework import ( 
+    Agent,
+    BaseChatClient,
+    ChatMiddlewareLayer,
+    ChatResponse,
+    ChatResponseUpdate,
+    Content,
+    FunctionInvocationLayer,
+    InMemoryHistoryProvider,
+    Message,
+    ResponseStream, 
+    ChatContext, 
+    chat_middleware, 
+    tool
+)
 from agent_framework.openai import OpenAIChatClient
 
 import psycopg
@@ -12,7 +26,7 @@ load_dotenv()
 
 DB_CONNINFO = os.getenv(
     "DB_CONNINFO",
-    "host=localhost port=5432 dbname=pii_demo user=postgres password=MyDbPassword",
+    "host=localhost port=5432 dbname=pii_demo user=postgres password=dbpass",
 )
 
 @tool(approval_mode="never_require")
@@ -95,7 +109,7 @@ SYSTEM_PROMPT = (
 client = OpenAIChatClient(
     base_url=os.getenv("LLM_BASE_URL"),
     api_key=os.getenv("LLM_API_KEY"),
-    model_id=os.getenv("LLM_MODEL_ID", "gpt-4o"),
+    model=os.getenv("LLM_MODEL_ID", "gpt-4o"),
     middleware=[dump_messages],
 )
 
@@ -110,7 +124,6 @@ agent = Agent(
 async def main():
     session = agent.create_session()
     print("PII Agent (MSFT Agent Framework) — type 'quit' to exit\n")
-    print(client.base_url)
     while True:
         try:
             user_input = input("You: ").strip()
@@ -118,11 +131,8 @@ async def main():
             break
         if user_input.lower() in ("quit", "exit", ""):
             break
-        print("\nAgent: ", end="", flush=True)
-        async for update in agent.run(user_input, session=session, stream=True):
-            if update.text:
-                print(update.text, end=" ", flush=True)
-        print("\n")
+        response = await agent.run(user_input, session=session, stream=False)
+        print(f"\nAgent: {response.text}\n")
 
 
 if __name__ == "__main__":

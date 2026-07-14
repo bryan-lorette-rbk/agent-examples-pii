@@ -1,0 +1,3 @@
+#!/bin/zsh
+unset ANTHROPIC_BASE_URL
+unset ANTHROPIC_AUTH_TOKEN

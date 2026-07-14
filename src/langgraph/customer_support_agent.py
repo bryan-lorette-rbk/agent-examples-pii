@@ -137,20 +137,20 @@ class State(TypedDict):
 
 
 def create_customer_support_agent():
-    llm = ChatOpenAI(
+    # llm = ChatOpenAI(
+    #     model="gpt-5.4-mini",
+    #     base_url=os.environ["LLM_BASE_URL"],
+    #     api_key=os.environ["LLM_API_KEY"],
+    #     temperature=0
+    # )
+
+    # This is the one that is being promblematic. 
+    llm = ChatAnthropic(
         model="claude-sonnet-4-6",
         base_url=os.environ["LLM_BASE_URL"],
         api_key=os.environ["LLM_API_KEY"],
         temperature=0
     )
-
-    # This is the one that is being promblematic. 
-    # llm = ChatAnthropic(
-    #     model="claude-sonnet-4-6",
-    #     base_url=os.environ["LLM_BASE_URL"],
-    #     api_key=os.environ["LLM_API_KEY"],
-    #     temperature=0
-    # )
 
     tools = [
         get_order_status,
